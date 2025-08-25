@@ -1,0 +1,5 @@
+{
+  "name": "EchoCheck: AI News Bias Analyzer",
+  "description": "An impartial AI news analyst that helps you understand media bias. Paste a news article to receive a neutral, objective analysis of its summary, bias score, and alternative perspectives to break your echo chamber.",
+  "requestFramePermissions": []
+}
