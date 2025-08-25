@@ -10,11 +10,15 @@ import LoadingSpinner from './components/LoadingSpinner';
 import ErrorMessage from './components/ErrorMessage';
 import ExampleArticles from './components/ExampleArticles';
 
+const MAX_ARTICLE_LENGTH = 15000;
+const API_COOLDOWN_MS = 5000;
+
 const App: React.FC = () => {
   const [articleText, setArticleText] = useState<string>('');
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [isApiCoolingDown, setIsApiCoolingDown] = useState<boolean>(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const handleAnalyze = async (textToAnalyze: string) => {
@@ -22,13 +26,17 @@ const App: React.FC = () => {
       setError("Please paste an article to analyze.");
       return;
     }
+    if (textToAnalyze.length > MAX_ARTICLE_LENGTH) {
+      setError(`Article is too long. Please limit it to ${MAX_ARTICLE_LENGTH} characters.`);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     setAnalysis(null);
     try {
       const result = await analyzeNewsArticle(textToAnalyze);
       setAnalysis(result);
-      // Scroll to results after a short delay to allow rendering
       setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
@@ -38,6 +46,8 @@ const App: React.FC = () => {
       setError(`Analysis failed: ${err.message}. Please check the console for details and try again.`);
     } finally {
       setIsLoading(false);
+      setIsApiCoolingDown(true);
+      setTimeout(() => setIsApiCoolingDown(false), API_COOLDOWN_MS);
     }
   };
 
@@ -65,7 +75,9 @@ const App: React.FC = () => {
             onAnalyze={() => handleAnalyze(articleText)}
             onClear={handleClear}
             isLoading={isLoading}
+            isApiCoolingDown={isApiCoolingDown}
             hasAnalysis={!!analysis}
+            maxLength={MAX_ARTICLE_LENGTH}
           />
           
           <div className="mt-8" ref={resultsRef}>
@@ -80,7 +92,7 @@ const App: React.FC = () => {
       </div>
        <footer className="w-full max-w-4xl mx-auto text-center mt-12 pb-8">
           <p className="text-sm text-slate-500">
-            Powered by Google's Gemini API. EchoCheck is an AI tool and may not always be perfectly accurate. Always verify information from multiple sources.
+            Powered by Google's Gemini API. EchoCheck is an AI tool and may not always be perfectly accurate. For your privacy, do not paste sensitive personal information. Always verify information from multiple sources.
           </p>
         </footer>
     </div>

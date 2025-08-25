@@ -6,10 +6,15 @@ interface ArticleInputProps {
   onAnalyze: () => void;
   onClear: () => void;
   isLoading: boolean;
+  isApiCoolingDown: boolean;
   hasAnalysis: boolean;
+  maxLength: number;
 }
 
-const ArticleInput: React.FC<ArticleInputProps> = ({ value, onChange, onAnalyze, onClear, isLoading, hasAnalysis }) => {
+const ArticleInput: React.FC<ArticleInputProps> = ({ value, onChange, onAnalyze, onClear, isLoading, isApiCoolingDown, hasAnalysis, maxLength }) => {
+  const charCount = value.length;
+  const isOverLimit = charCount > maxLength;
+
   return (
     <div className="bg-white p-6 rounded-xl shadow-lg border border-slate-200 transition-shadow hover:shadow-xl">
       <label htmlFor="article-input" className="block text-lg font-semibold text-slate-700">
@@ -20,10 +25,14 @@ const ArticleInput: React.FC<ArticleInputProps> = ({ value, onChange, onAnalyze,
         value={value}
         onChange={onChange}
         disabled={isLoading}
-        className="mt-3 w-full h-60 p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-base resize-y bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed"
+        className={`mt-3 w-full h-60 p-4 border rounded-lg focus:ring-2 focus:border-indigo-500 transition-all duration-200 text-base resize-y bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed ${isOverLimit ? 'border-red-500 focus:ring-red-500' : 'border-slate-300'}`}
         placeholder="Paste the full text of a news article here to begin analysis..."
         aria-label="Article input text area"
+        maxLength={maxLength + 500} // Allow typing over to show error, but logic will block submission
       />
+      <div className={`text-right text-sm mt-1 ${isOverLimit ? 'text-red-600 font-semibold' : 'text-slate-500'}`}>
+        {charCount} / {maxLength}
+      </div>
       <div className="mt-4 flex justify-end">
         {hasAnalysis ? (
            <button
@@ -35,7 +44,7 @@ const ArticleInput: React.FC<ArticleInputProps> = ({ value, onChange, onAnalyze,
         ) : (
           <button
             onClick={onAnalyze}
-            disabled={isLoading || !value.trim()}
+            disabled={isLoading || !value.trim() || isApiCoolingDown || isOverLimit}
             className="inline-flex items-center justify-center px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 ease-in-out disabled:bg-indigo-300 disabled:cursor-not-allowed"
           >
             {isLoading ? (
@@ -47,7 +56,7 @@ const ArticleInput: React.FC<ArticleInputProps> = ({ value, onChange, onAnalyze,
                 Analyzing...
               </>
             ) : (
-              'Analyze Article'
+              isApiCoolingDown ? 'Please wait...' : 'Analyze Article'
             )}
           </button>
         )}

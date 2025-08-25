@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 const LoadingSpinner: React.FC = () => {
@@ -9,7 +8,7 @@ const LoadingSpinner: React.FC = () => {
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
       </svg>
       <h3 className="mt-4 text-lg font-semibold text-slate-700">Analyzing Article...</h3>
-      <p className="mt-1 text-slate-500">Please wait while the AI examines the text for bias.</p>
+      <p className="mt-1 text-slate-500">Please wait while the AI performs its analysis.</p>
     </div>
   );
 };

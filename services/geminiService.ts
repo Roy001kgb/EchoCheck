@@ -1,6 +1,12 @@
-
 import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
 import { AnalysisResponse } from '../types';
+
+// --- IMPORTANT SECURITY WARNING ---
+// This application is designed for demonstration purposes and exposes the API key on the client side.
+// DO NOT use this implementation in a production environment.
+// For production, you MUST use a backend proxy to securely handle the API key.
+// The client should make requests to your backend, which then forwards the request to the Gemini API with the secure key.
+// This prevents your API key from being stolen by malicious users.
 
 if (!process.env.API_KEY) {
     throw new Error("API_KEY environment variable not set");
@@ -164,12 +170,20 @@ const responseSchema = {
     required: ['summary', 'bias_analysis', 'fact_checking_analysis', 'alternative_perspectives']
 };
 
+const sanitizeInput = (text: string): string => {
+  // A simple regex to strip potential HTML tags from the input.
+  // This helps prevent prompt injection and other malicious input.
+  return text.replace(/<[^>]*>?/gm, '');
+};
+
 
 export async function analyzeNewsArticle(articleText: string): Promise<AnalysisResponse> {
   try {
+    const sanitizedText = sanitizeInput(articleText);
+
     const response: GenerateContentResponse = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
-      contents: articleText,
+      contents: sanitizedText,
       config: {
         systemInstruction: systemInstruction,
         responseMimeType: "application/json",
